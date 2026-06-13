@@ -7,6 +7,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$PROJECT_ROOT"
 
+# launchd は最小 PATH のため ~/.local/bin(arm64 native claude install)を補完する。
+# 未補完だと claude_runner の shutil.which("claude") が解決できず FileNotFoundError で失敗
+# (2026-06-13 顕在化: c7947b3 で claude を ~/.local/bin/claude へ切替えた巻き添え)。
+export PATH="$HOME/.local/bin:$PATH"
+
 VENV="$SCRIPT_DIR/.venv"
 CONFIG_DIR="$HOME/.config/aoyama-cemetery"
 
