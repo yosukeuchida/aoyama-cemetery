@@ -9,14 +9,18 @@ upper layer には post(handle, password, text, link_url, ogp) → post_uri だ�
 """
 from __future__ import annotations
 
+import io
 import time
 
 import httpx
+from PIL import Image
 from atproto import Client, models
 from atproto_client.exceptions import NetworkError, UnauthorizedError
 
 from daily_bluesky_post import ogp_fetcher
 from daily_bluesky_post.ogp_fetcher import OGP
+
+BLUESKY_BLOB_MAX_BYTES = 1_000_000  # Bluesky embed thumb 上限
 
 RETRY_WAIT_SEC = 60
 
@@ -84,11 +88,29 @@ def _build_url_facets(text: str, link_url: str):
     ]
 
 
+def _compress_for_bluesky(data: bytes) -> bytes:
+    """1MB 超の画像を JPEG 変換 + リサイズして 1MB 以内に収める。"""
+    if len(data) <= BLUESKY_BLOB_MAX_BYTES:
+        return data
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    for quality in (85, 70, 55, 40):
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality)
+        if buf.tell() <= BLUESKY_BLOB_MAX_BYTES:
+            return buf.getvalue()
+    # quality 40 でも超える場合は半サイズで再試行
+    img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=70)
+    return buf.getvalue()
+
+
 def _build_external_embed(client: Client, link_url: str, ogp: OGP):
     thumb = None
     if ogp.image_url:
         try:
             data, _mime = ogp_fetcher.download_image(ogp.image_url)
+            data = _compress_for_bluesky(data)
             uploaded = client.upload_blob(data)
             thumb = uploaded.blob
         except (httpx.HTTPError, NetworkError) as e:
