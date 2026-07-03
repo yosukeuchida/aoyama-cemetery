@@ -23,7 +23,8 @@
     <false/>
 
     <!-- Background QoS の memory ceiling / jetsam 優先 kill を回避するため Interactive 指定 -->
-    <!-- ProcessType 未指定だと subagent 経由(--allowed-tools Agent)の claude -p が起動直後に SIGKILL(exit -9)される -->
+    <!-- ProcessType 未指定だと subagent 経由(allowed-tools フラグで Agent 許可)の claude -p が起動直後に SIGKILL(exit -9)される -->
+    <!-- 注意: XML コメント内に連続ハイフンを書くと plistlib が parse 不能になり cockpit の launchd 監視から漏れる(2026-07-03 網羅版監査で検出) -->
     <key>ProcessType</key>
     <string>Interactive</string>
 
