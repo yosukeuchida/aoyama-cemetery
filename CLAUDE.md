@@ -51,7 +51,7 @@
 
 - 子プロセスから `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` を必ず strip(L0 知見、`claude_runner._child_env` 参照)
 - `--allowed-tools` は `-p` より前に置く(L0 知見、`claude_runner.generate_post` 参照)
-- subagent 定義 4 本(`aoyama-post-writer{,_x}` / `aoyama-fact-checker{,_x}`)は frontmatter + body のみを根拠にする厳格ルールを保つ
+- subagent 定義 4 本(`aoyama-post-writer{,-x}` / `aoyama-fact-checker{,-x}`)は frontmatter + body のみを根拠にする厳格ルールを保つ
 - post-writer が body 外の有名な逸話・統計値を加えがちなので「**body にあるかどうかが唯一の判定軸**」を subagent prompt で繰り返し明示(2026-06-04 「死後 8000 円の借金」等で顕在化、prompt §5a で禁止)
 - `logs/posted_bluesky.jsonl` / `posted_x.jsonl` は git commit する(idempotency 保証 — 「ログだから ignore」と判断しない)
 - launchd plist の `<key>ProcessType</key><string>Interactive</string>` 必須:
